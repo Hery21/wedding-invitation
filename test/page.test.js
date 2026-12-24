@@ -164,6 +164,40 @@ describe("page", { concurrency: 4 }, () => {
     assert.match(await page.getAttribute("#lightbox img", "alt"), /(\d+) of \1$/);
   });
 
+  describe("after a new deploy", () => {
+    // Serves index.html as deployed: `cached` to page loads, `latest` to the page's own check.
+    async function visitDeployed({ cached, latest }) {
+      const page = await visit({ opened: false });
+      const loads = [];
+      await page.route("**" + BASE + "?*", (route) => {
+        const isLoad = route.request().isNavigationRequest();
+        const version = isLoad ? cached(loads.length) : latest;
+        if (isLoad) loads.push(version);
+        const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+        return route.fulfill({ contentType: "text/html", body: html.replace("js/main.js", "js/main.js?v=" + version) });
+      });
+      await page.goto(page.url() + "?to=Budi");
+      await page.waitForTimeout(1000);
+      return { page, loads };
+    }
+
+    test("an outdated page reloads itself and keeps the guest name", async () => {
+      const { page, loads } = await visitDeployed({ cached: (n) => (n ? "new" : "old"), latest: "new" });
+      assert.deepEqual(loads, ["old", "new"]);
+      assert.equal(await page.textContent("#guest-name"), "Budi");
+    });
+
+    test("an up-to-date page does not reload", async () => {
+      const { loads } = await visitDeployed({ cached: () => "new", latest: "new" });
+      assert.deepEqual(loads, ["new"]);
+    });
+
+    test("a page that stays outdated reloads only once", async () => {
+      const { loads } = await visitDeployed({ cached: () => "old", latest: "new" });
+      assert.deepEqual(loads, ["old", "old"]);
+    });
+  });
+
   test("moves the story slider with the dots", async () => {
     const page = await visit();
     await page.click("#dots button >> nth=1");
