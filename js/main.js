@@ -34,7 +34,8 @@
       el("p", { textContent: n.dataset.relation, className: "eyebrow reveal" }),
       el("p", { className: "reveal" }, [p.father, el("br"), "& " + p.mother])
     );
-    if (p.instagram) n.append(el("a", { className: "reveal", href: "https://instagram.com/" + encodeURIComponent(p.instagram), target: "_blank", rel: "noopener", textContent: "@" + p.instagram }));
+    var ig = p.instagram.replace(/^@/, "");
+    if (ig) n.append(el("a", { className: "reveal", href: "https://instagram.com/" + encodeURIComponent(ig), target: "_blank", rel: "noopener", textContent: "@" + ig }));
   });
   W.events.forEach(function (e) {
     $("#events").append(el("article", { className: "event reveal" }, [
