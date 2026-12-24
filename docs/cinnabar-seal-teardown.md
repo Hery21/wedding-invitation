@@ -72,7 +72,7 @@ Behaviour:
 
 1. **Recolourable line art.** Ornaments are black transparent PNGs used as CSS `mask`; the visible colour is `background`. One file works in gold or red. SVG masks would be sharper and smaller.
 2. **Photo fades.** Solid background-coloured blocks with a gradient alpha `mask` over photos, so fades follow the theme colour.
-3. **The seal.** A rough-edged square mask in `#9C1C22`, two initials and a 1px line rotated about −60°, the initials rotated −5°. Initials come from the full names through `::first-letter`.
+3. **The seal.** A rough-edged square mask in `#9C1C22`, two initials and a 1px line rotated about −60°, the initials rotated −5°. The markup holds the full nicknames and shows only the first letter through `::first-letter`.
 4. **Offset frames and rings.** 1px gold outlines shifted from the photo they belong to.
 5. **Staggered gallery.** `:nth-child(even) { transform: translateY(44px) }`.
 6. **Reduced motion.** Animations are off under `prefers-reduced-motion`.
