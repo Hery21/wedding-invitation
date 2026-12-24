@@ -19,7 +19,7 @@ module.exports = function fakeSheets() {
     const rows = [];
     return {
       rows,
-      appendRow: (row) => rows.push(row.map(store)),
+      appendRow: (row) => rows.push(Array.from(row, store)),
       setFrozenRows() {},
       getDataRange: () => ({ getValues: () => rows }),
     };
