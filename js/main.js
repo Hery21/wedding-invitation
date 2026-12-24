@@ -15,6 +15,19 @@
     return n;
   }
 
+  /* ---------- reload when a newer version has been deployed ---------- */
+  // The deploy adds ?v=... to this script. pageshow also fires for tabs the browser restores.
+  var version = new URL(document.currentScript.src).searchParams.get("v");
+  if (version) addEventListener("pageshow", function () {
+    fetch(location.href, { cache: "reload" }).then(function (r) { return r.text(); }).then(function (html) {
+      var latest = (html.match(/main\.js\?v=(\w+)/) || [])[1];
+      // Never interrupt a guest who is already reading, and never reload twice for one version.
+      if (!latest || latest === version || !$("#cover") || sessionStorage.reloadedFor === latest) return;
+      sessionStorage.reloadedFor = latest;
+      location.reload();
+    }).catch(function () {}); // offline: keep the page we have
+  });
+
   /* ---------- fill in content from config.js ---------- */
   $$("[data-photo]").forEach(function (i) { i.src = W.photos[i.dataset.photo]; });
   $$("[data-text]").forEach(function (n) { n.textContent = W[n.dataset.text]; });
