@@ -8,15 +8,15 @@ window.WEDDING = {
   sheetsUrl: "",
 
   bride: {
-    nickname: "Amelia",
-    fullName: "Amelia Placeholder",
+    nickname: "Yuha",
+    fullName: "Yuha Placeholder",
     father: "Mr. Father of the Bride",
     mother: "Mrs. Mother of the Bride",
     instagram: "bride.username", // leave "" to hide
   },
   groom: {
-    nickname: "Nathan",
-    fullName: "Nathan Placeholder",
+    nickname: "Hery",
+    fullName: "Hery Placeholder",
     father: "Mr. Father of the Groom",
     mother: "Mrs. Mother of the Groom",
     instagram: "groom.username",
