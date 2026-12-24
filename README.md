@@ -37,8 +37,33 @@ Add `?to=` and the guest's name, using `%20` for spaces:
 
 The name appears on the cover and is filled in on the forms.
 
-## 4. Put it online
+## 4. Put it online with GitHub Pages
 
-Any static host works: GitHub Pages, Netlify or Cloudflare Pages. Upload the whole folder.
+Every push runs the tests. When they pass on the default branch, the site is published.
 
-Everything in `js/config.js` is public once the site is online, including account numbers, phone number and delivery address.
+One-time setup, in the repository's **Settings**:
+
+1. **General > Danger Zone > Change visibility:** make the repository public. GitHub Pages needs a paid plan for private repositories.
+2. **Pages > Build and deployment > Source:** choose **GitHub Actions**.
+3. In the **Actions** tab, open **Test and deploy** and click **Run workflow**.
+
+The site is then at `https://<username>.github.io/wedding-invitation/`.
+
+Everything in `js/config.js` is public once the site is online, including account numbers, phone number and delivery address. In a public repository, old versions stay visible in the history too.
+
+## Development
+
+Needs Node 22 or newer.
+
+    npm install
+    npx playwright install chromium
+    npm test
+
+| Test file | Covers |
+|---|---|
+| `test/config.test.js` | Mistakes in `js/config.js`: missing photos, bad dates, wrong Sheets link |
+| `test/format.test.js` | Dates, countdown, guest name, map links |
+| `test/sheets.test.js` | The Apps Script backend, run against a fake sheet |
+| `test/page.test.js` | The page in a real browser, including both forms |
+
+Write the failing test first, then the least code that makes it pass. Commit messages start with `feat:`, `fix:`, `refactor:`, `test:`, `docs:` or `ci:`.
