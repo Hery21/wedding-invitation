@@ -16,15 +16,9 @@
   }
 
   /* ---------- fill in content from config.js ---------- */
-  var ymd = function (s) { return s.split("-").map(Number); };
-  function longDate(s) {
-    var p = ymd(s);
-    return new Date(Date.UTC(p[0], p[1] - 1, p[2])).toLocaleDateString("en-GB",
-      { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  }
   $$("[data-photo]").forEach(function (i) { i.src = W.photos[i.dataset.photo]; });
   $$("[data-text]").forEach(function (n) { n.textContent = W[n.dataset.text]; });
-  $$("[data-date]").forEach(function (n) { n.textContent = W.date.split("-").reverse().join(" · "); });
+  $$("[data-date]").forEach(function (n) { n.textContent = shortDate(W.date); });
   $$("[data-names]").forEach(function (n) {
     n.append(el("span", { textContent: W.bride.nickname }), el("span", { textContent: "& " + W.groom.nickname }));
   });
@@ -43,14 +37,13 @@
     if (p.instagram) n.append(el("a", { className: "reveal", href: "https://instagram.com/" + encodeURIComponent(p.instagram), target: "_blank", rel: "noopener", textContent: "@" + p.instagram }));
   });
   W.events.forEach(function (e) {
-    var map = e.map || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.venue + ", " + e.address);
     $("#events").append(el("article", { className: "event reveal" }, [
       el("h3", { textContent: e.title }), el("hr"),
       el("p", { className: "when", textContent: longDate(e.date) }),
       el("p", { className: "when", textContent: e.time }),
       el("p", { className: "venue", textContent: e.venue }),
       el("p", { textContent: e.address }),
-      el("a", { className: "btn ghost", href: map, target: "_blank", rel: "noopener", textContent: "View location", "aria-label": "View location of " + e.title })
+      el("a", { className: "btn ghost", href: mapUrl(e), target: "_blank", rel: "noopener", textContent: "View location", "aria-label": "View location of " + e.title })
     ]));
   });
   W.dressCode.forEach(function (c) {
@@ -59,7 +52,7 @@
   });
 
   /* ---------- cover, guest name, music ---------- */
-  var guest = (new URLSearchParams(location.search).get("to") || "").trim().slice(0, 80);
+  var guest = guestName(location.search);
   if (guest) {
     $("#guest-name").textContent = guest;
     $("#guest").hidden = false;
@@ -114,9 +107,8 @@
   /* ---------- countdown ---------- */
   var target = new Date(W.countdownTo).getTime();
   function tick() {
-    var s = Math.max(0, Math.floor((target - Date.now()) / 1000));
-    var v = { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
-    $$("[data-cd]").forEach(function (n) { n.textContent = v[n.dataset.cd]; });
+    var left = timeLeft(target, Date.now());
+    $$("[data-cd]").forEach(function (n) { n.textContent = left[n.dataset.cd]; });
   }
   tick(); setInterval(tick, 1000);
 
