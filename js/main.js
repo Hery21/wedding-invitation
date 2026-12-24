@@ -82,7 +82,7 @@
   }
 
   var cover = $("#cover"), main = $("#main");
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  history.scrollRestoration = "manual";
   scrollTo(0, 0);
   document.body.classList.add("locked");
   main.inert = true;
@@ -98,7 +98,7 @@
 
   function startReveals() {
     var items = $$("main .reveal");
-    if (calm || !("IntersectionObserver" in window)) return items.forEach(function (n) { n.classList.add("in"); });
+    if (calm) return items.forEach(function (n) { n.classList.add("in"); });
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px" });
@@ -135,7 +135,7 @@
   });
   mark();
   if (W.stories.length < 2) dots.hidden = true;
-  if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }, { threshold: .5 }).observe(slides);
+  new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }, { threshold: .5 }).observe(slides);
   // Advances by itself until the guest takes over.
   if (!calm) setInterval(function () {
     if (visible && !touched && !document.hidden) go((current + 1) % W.stories.length);
