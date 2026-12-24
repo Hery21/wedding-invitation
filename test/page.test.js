@@ -145,6 +145,18 @@ describe("page", { concurrency: 4 }, () => {
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "012345");
   });
 
+  test("accepts an Instagram name written with or without @", async () => {
+    const person = { nickname: "Ani", fullName: "Ani", father: "A", mother: "B" };
+    const page = await visit({
+      config: { bride: { ...person, instagram: "@ani" }, groom: { ...person, instagram: "budi" } },
+    });
+    const links = await page.$$eval(".person-text a", (all) => all.map((a) => [a.textContent, a.href]));
+    assert.deepEqual(links, [
+      ["@ani", "https://instagram.com/ani"],
+      ["@budi", "https://instagram.com/budi"],
+    ]);
+  });
+
   test("moves through the gallery with the keyboard", async () => {
     const page = await visit();
     await page.click("#gallery button >> nth=0");
